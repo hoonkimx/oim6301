@@ -15,7 +15,8 @@ def _():
     import duckdb
     import marimo as mo
     import polars as pl
-    return alt, csv, date, Decimal, duckdb, mo, pl, timedelta
+
+    return Decimal, alt, csv, date, duckdb, mo, pl, timedelta
 
 
 @app.cell
@@ -26,6 +27,7 @@ def _(date, duckdb, mo):
     def ask(sql):
         with duckdb.connect(database, read_only=True) as _con:
             return _con.sql(sql).pl()
+
     return as_of, ask, database
 
 
@@ -55,7 +57,7 @@ def _(mo):
 
 
 @app.cell
-def _(as_of, ask):
+def _(ask):
     q1 = ask(f"""
     SELECT project_id, project_name, budget, total_spent,
            remaining_budget, percent_spent
@@ -271,9 +273,11 @@ def _(as_of, ask):
 
 @app.cell
 def _(mo, q6):
-    mo.md(f"The {q6.height} project rows account for {q6['task_count'].sum()} tasks "
+    mo.md(f"""
+    The {q6.height} project rows account for {q6['task_count'].sum()} tasks "
           f"and ${q6['total_expenses'].sum():,.2f} in expenses; tasks and expenses "
-          "are totaled separately before joining so neither total is multiplied.")
+          "are totaled separately before joining so neither total is multiplied.
+    """)
     return
 
 
@@ -461,7 +465,7 @@ def _(mo):
 
 
 @app.cell
-def _(as_of, csv, database, Decimal, pl, q6):
+def _(Decimal, as_of, csv, database, pl, q6):
     csv_project_totals = {}
     with (database.parent / "data/projects.csv").open(newline="", encoding="utf-8") as _file:
         for _row in csv.DictReader(_file):
@@ -495,7 +499,7 @@ def _(as_of, csv, database, Decimal, pl, q6):
     print("PASS: Question 6 agrees with the CSV counts and totals for every project.")
     print(project_check)
     project_check
-    return check_project_totals, csv_project_totals, project_check
+    return check_project_totals, csv_project_totals
 
 
 @app.cell
@@ -509,7 +513,7 @@ def _(check_project_totals, csv_project_totals, mo, pl, q6):
     assert mutation_detected, "The check failed to catch a wrong answer"
     print("PASS: the same check rejects an answer with $1 added to each project's expenses.")
     mo.md("**Check sensitivity:** adding $1 to each project's expenses fails the same comparison, as expected.")
-    return (mutation_detected,)
+    return
 
 
 @app.cell
@@ -537,7 +541,7 @@ def _(as_of, csv, database, pl, q2):
     print("PASS: Question 2 agrees with the independent CSV count and task IDs.")
     print(overdue_check)
     overdue_check
-    return (overdue_check,)
+    return
 
 
 @app.cell
@@ -559,7 +563,7 @@ def _(as_of, ask, mo):
     assert assignment_date_errors.height == 0, "A task was assigned before the employee started"
     print("PASS: 0 tasks were assigned before their assignee's start date.")
     mo.md(f"There are **{assignment_date_errors.height}** assignment-date violations; the only intentional task-rule errors remain the two membership errors in question 7.")
-    return (assignment_date_errors,)
+    return
 
 
 @app.cell
@@ -613,7 +617,7 @@ def _(ask):
     actual_joined_rows = reading_join.height
     print(f"Predicted joined rows: {predicted_rows}; actual joined rows: {actual_joined_rows}")
     reading_join.head(10)
-    return actual_joined_rows, predicted_rows, reading_join
+    return actual_joined_rows, predicted_rows
 
 
 @app.cell
@@ -659,7 +663,7 @@ def _(alt, pl, q3):
     )
     _chart_json = workload_chart.to_json()
     workload_chart
-    return (workload_chart,)
+    return
 
 
 @app.cell
