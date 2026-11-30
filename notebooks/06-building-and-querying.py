@@ -432,6 +432,61 @@ def _(mo):
     return
 
 
+@app.cell
+def _(ask):
+    county_town_counts = ask("""
+        SELECT t.county, COUNT(*) AS counted_towns, c.towns AS expected_towns
+        FROM towns AS t
+        JOIN counties AS c ON t.county = c.name
+        GROUP BY t.county, c.towns
+        ORDER BY counted_towns DESC, t.county
+    """)
+    for _row in county_town_counts.iter_rows(named=True):
+        assert _row["counted_towns"] == _row["expected_towns"]
+    print(county_town_counts)
+    county_town_counts
+    return (county_town_counts,)
+
+
+@app.cell
+def _(ask, county_town_counts, mo):
+    total_counted_towns = county_town_counts["counted_towns"].sum()
+    towns_row_count = ask("SELECT COUNT(*) FROM towns").item()
+    assert total_counted_towns == towns_row_count == 351
+    print(f"County counts added together: {total_counted_towns}; rows in towns: {towns_row_count}")
+    mo.md(f"All {county_town_counts.height} county counts agree with the counties table. "
+          f"They add up to {total_counted_towns}, matching the {towns_row_count} rows in towns. "
+          "Each town belongs to one county, so grouping by county counts each town once.")
+    return
+
+
+@app.cell
+def _(ask):
+    county_population_shares = ask("""
+        SELECT county, SUM(population) AS total_population,
+               SUM(CASE WHEN average_single_family_bill_dollars > 10000
+                        THEN population ELSE 0 END) AS high_bill_population,
+               ROUND(100.0 * SUM(CASE WHEN average_single_family_bill_dollars > 10000
+                                     THEN population ELSE 0 END)
+                     / SUM(population), 1) AS high_bill_population_percent
+        FROM towns
+        GROUP BY county
+        ORDER BY total_population DESC, county
+    """)
+    assert county_population_shares["total_population"].sum() == 7136171
+    print(county_population_shares)
+    county_population_shares
+    return (county_population_shares,)
+
+
+@app.cell(hide_code=True)
+def _(county_population_shares, mo):
+    mo.md(f"The county populations add up to {county_population_shares['total_population'].sum():,}. "
+          "The percentage is the share of each county's people living in towns whose "
+          "average single-family bill is above $10,000, not the share of its towns.")
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
