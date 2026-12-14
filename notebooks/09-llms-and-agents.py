@@ -431,12 +431,24 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    **C — Predictions before running:** For the Wellesley sentence, I expect
+    a price of 900,000 and Norfolk County. Without JSON instructions, I expect
+    a normal written reply that the query cannot use directly. For the priority
+    sentence, I expect `cheapest homes`, because it asks for the lowest purchase
+    price rather than the lowest tax bill.
+    """)
+    return
+
+
 @app.cell
 def _():
     def text_of(model_reply):
         return "".join(block.text for block in model_reply.content if block.type == "text")
 
-    SENTENCE = "Two children, a house around 800,000 dollars, close to Boston."
+    SENTENCE = "I would like a house in Wellesley for about $900,000."
     return SENTENCE, text_of
 
 
@@ -715,7 +727,7 @@ def _(mo):
 
 @app.cell
 def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
-    PRIORITY_SENTENCE = "We just want the smallest property tax bill we can find."
+    PRIORITY_SENTENCE = "We want the lowest purchase price, even if property taxes are higher."
 
     def choose_priority(sentence):
         model_reply = client.messages.create(
