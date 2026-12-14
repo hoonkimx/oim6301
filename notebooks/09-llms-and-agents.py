@@ -995,6 +995,39 @@ def _(mo):
     return
 
 
+@app.cell
+def _(mo, test_results, test_tokens):
+    d_right = int(test_results["right"].sum())
+    d_requests = test_results.height
+    d_total_cost = (test_tokens["input tokens"] * 0.60
+                    + test_tokens["output tokens"] * 2.40) / 1_000_000
+    d_per_request = d_total_cost / d_requests
+    d_month_cost = d_per_request * 1_000 * 30
+    print("Exercise D:", d_right, "of", d_requests, "right; cost per request:",
+          round(d_per_request, 8), "30-day cost:", round(d_month_cost, 2))
+    mo.md(f"""
+    **D — Test result and cost**
+
+    The current run got **{d_right} of {d_requests}** right. At the notebook's
+    stated upper-bound prices, the full test costs at most **${d_total_cost:.7f}**,
+    or **${d_per_request:.8f}** per request. For 1,000 people using it once a day
+    for a 30-day month, that is at most **${d_month_cost:.2f}**. This estimate
+    covers the extraction request being tested, not every possible AI call.
+
+    In the recorded run on December 14, the added misspelling test returned
+    900,000 and Norfolk, as expected. That is useful when the intended town is
+    clear; if a misspelling could mean more than one town, I would ask the buyer
+    instead of silently choosing one.
+
+    That run got 6 of 7 right, using 729 input tokens and 112 output tokens.
+    The model returned Franklin County for the town of Franklin, which is in
+    Norfolk. It cost at most $0.0007062 for the test, $0.00010089 per request,
+    or about $3.03 for 30,000 requests. A reply that passes the format check
+    can still name the wrong county, which is why these known-answer tests matter.
+    """)
+    return d_month_cost, d_per_request, d_requests, d_right, d_total_cost
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
