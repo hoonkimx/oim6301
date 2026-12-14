@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "altair>=6.3.0",
+    "anthropic>=2.21.0",
     "duckdb>=1.5.5",
     "faker>=40.39.0",
     "marimo[recommended]>=0.24.2",
@@ -14,4 +15,6 @@ dependencies = [
     "pymssql==2.4.5",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
+    "scikit-learn>=1.10.0",
+    "statsmodels>=0.15.0",
 ]
