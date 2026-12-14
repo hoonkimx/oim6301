@@ -349,6 +349,32 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.md("""
+    **B — Training comparisons**
+
+    All three runs started with 351 town names and 4,192 parameters. The first
+    loss was 3.1188. The loss moved up and down because each step used a different
+    name, so one final step is not enough to judge the model. In the baseline
+    run, mean loss fell from 2.7948 over the first 100 steps to 2.1261 over the
+    last 100 steps.
+
+    | Steps | Temperature | Examples from the 20 generated names |
+    |---|---|---|
+    | 1,000 | 0.5 | eadsston, bongham, bratham, wentham |
+    | 1,000 | 1.0 | deatham, noudrhanf, sanckbre, easthbrkfilesher |
+    | 200 | 1.0 | chasong, nlndter, furbifld, eorivlam |
+
+    Nobody told it to use endings like `ham` and `ton`. It picked those patterns
+    up from the town names. At temperature 1.0 the names were more varied and
+    sometimes less believable than at 0.5. With only 200 steps, spellings like
+    `nlndter` and `furbifld` were rougher. The script is left at 200 steps and
+    temperature 1.0, as the exercise asks.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
     > **Advanced**
     >
