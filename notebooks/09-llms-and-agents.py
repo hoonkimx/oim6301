@@ -199,7 +199,7 @@ def _(mo):
 @app.cell
 def _(count_next_letters, make_town_name, random, town_names):
     LETTERS_LOOKED_AT = 1
-    TEMPERATURE = 1.0
+    TEMPERATURE = 2.0
 
     _generator = random.Random(7)
     _counts = count_next_letters(town_names, LETTERS_LOOKED_AT)
@@ -208,6 +208,42 @@ def _(count_next_letters, make_town_name, random, town_names):
     ]
     real_towns_made = sum(made in town_names for made in made_names)
     made_names, f"{real_towns_made} of 12 are real towns"
+    return
+
+
+@app.cell
+def _(count_next_letters, make_town_name, pl, random, town_names):
+    a_comparisons = []
+    for _letters, _temperature in [(1, 1.0), (3, 1.0), (1, 0.3), (1, 2.0)]:
+        _counts = count_next_letters(town_names, _letters)
+        _generator = random.Random(7)
+        _names = []
+        _real = 0
+        for _ in range(12):
+            _name = make_town_name(_counts, _letters, _temperature, _generator)
+            _names.append(_name)
+            if _name in town_names:
+                _real += 1
+        a_comparisons.append({"letters": _letters, "temperature": _temperature,
+                              "real towns out of 12": _real, "names": ", ".join(_names)})
+    pl.DataFrame(a_comparisons)
+    return (a_comparisons,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    **A — What happened:** With one letter, none of the 12 names were real towns.
+    With three letters, 7 were real, which matches the prediction.
+
+    At temperature 0.3, many names were short, like `m`, `wan`, and `bon`.
+    At 2.0, they were longer and less like town names, like `gashfinachestin`
+    and `nblepexfonen`. The higher temperature gives unusual letters more chances.
+
+    `whatham` sounds like it could be a Massachusetts town because of the
+    ending. To know it is not one, I would check the official list of towns
+    instead of judging it by how it sounds.
+    """)
     return
 
 
