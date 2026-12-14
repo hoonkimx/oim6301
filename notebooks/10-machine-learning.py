@@ -866,6 +866,31 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.md("""
+    **C — My product**
+
+    For Team Capacity Planner, a possible future prediction is whether an
+    employee will be over capacity next week. Each training row would be one
+    employee in one week, with the actual outcome recorded after that week.
+    Features could be committed hours, the number of active projects, and the
+    number of weekday holidays, all known before the week starts.
+
+    My current database has standing commitments, not a history of actual
+    employee-week outcomes. The app calculates planned overload directly;
+    there is not a known future outcome in these rows to train this model on.
+    I would need to collect those outcomes before adding a prediction.
+
+    My baseline would always predict the most common outcome in the training
+    weeks. I would train on older weeks, compare choices using later validation
+    weeks, and keep the newest test weeks aside until the model is chosen.
+    I would compare its accuracy with the baseline and check how many overloaded
+    employees it misses before showing predictions to a manager.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
     # 9. Traditional Machine Learning and Deep Learning
 
