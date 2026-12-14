@@ -686,6 +686,35 @@ def _(mo):
     return
 
 
+@app.cell
+def _(LogisticRegression, accuracy_score, first_features, mo, more_features, training_features, validation_accuracy):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    boost_validation = validation_accuracy(HistGradientBoostingClassifier(random_state=0), more_features)
+    boost_model = HistGradientBoostingClassifier(random_state=0).fit(
+        training_features.select(more_features), training_features["bought_again"]
+    )
+    boost_training = round(float(accuracy_score(
+        training_features["bought_again"],
+        boost_model.predict(training_features.select(more_features)),
+    )), 3)
+    logistic_validation = validation_accuracy(LogisticRegression(), first_features)
+    print("Exercise B — boosting validation:", boost_validation,
+          "training:", boost_training, "logistic validation:", logistic_validation)
+    mo.md(f"""
+    **B — Another model**
+
+    Gradient boosting gets **{boost_training:.3f}** on the training customers
+    and **{boost_validation:.3f}** in validation. That gap is evidence of
+    overfitting: it does better on the customers it already learned from.
+    I would give the marketing team logistic regression with recency and
+    frequency. Its validation accuracy is **{logistic_validation:.3f}**, higher
+    than the boosting model's **{boost_validation:.3f}**, and it is easier to
+    explain. I did not use the test customers to make this choice.
+    """)
+    return boost_training, boost_validation, logistic_validation
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
