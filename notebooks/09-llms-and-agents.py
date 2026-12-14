@@ -865,6 +865,9 @@ def _(INSTRUCTIONS, MODEL, PRIORITY_SENTENCE, SENTENCE, ask_for_values, check_va
     c_own_priority = choose_priority(PRIORITY_SENTENCE)
     c_unrelated_priority = choose_priority("The train to Boston is late again.")
     c_extra_numbers = numbers_not_given(norfolk_explanation, norfolk_facts)
+    _priority_note = "This matches the prediction."
+    if c_own_priority != "cheapest homes":
+        _priority_note = "This does not match the prediction. An allowed label can still misread the buyer's meaning."
     print("Exercise C:", {"own sentence": c_values, "no place": c_no_place_values,
                            "changed key": c_wrong_values, "validation": c_wrong_problems,
                            "own priority": c_own_priority, "unrelated label": c_unrelated_priority, "extra numbers": c_extra_numbers})
@@ -881,7 +884,8 @@ def _(INSTRUCTIONS, MODEL, PRIORITY_SENTENCE, SENTENCE, ask_for_values, check_va
     original `county` instructions for the rest of the notebook.
 
     My own priority sentence returned `{c_own_priority}`; the predicted label
-    was `cheapest homes`. For the unrelated sentence about a train, the model returned
+    was `cheapest homes`. {_priority_note} I would let the buyer confirm the
+    label before sorting the towns. For the unrelated sentence about a train, the model returned
     `{c_unrelated_priority}` even though none of the three priorities fits.
     I would add a `none` label to the allowed replies and ask the buyer to
     choose a priority when that label comes back.
