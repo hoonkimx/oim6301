@@ -518,7 +518,7 @@ def _(MODEL, client, county_names, json, text_of):
             return {"not a JSON object": text_of(model_reply)}, model_reply
         return values, model_reply
 
-    return (ask_for_values,)
+    return INSTRUCTIONS, ask_for_values, read_json
 
 
 @app.cell
@@ -750,7 +750,7 @@ def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
         if _label
         else "No label matched. Ask the buyer again.",
     )
-    return
+    return PRIORITY_SENTENCE, choose_priority
 
 
 @app.cell(hide_code=True)
@@ -792,7 +792,7 @@ def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
             thinking={"type": "disabled"},
             system=(
                 "Explain these facts to a home buyer in two sentences. "
-                "Use only the numbers given, and compute no new ones."
+                "Use only the numbers given."
             ),
             messages=[{"role": "user", "content": facts}],
         )
@@ -822,6 +822,52 @@ def _(mo):
     return
 
 
+@app.cell
+def _(INSTRUCTIONS, MODEL, PRIORITY_SENTENCE, SENTENCE, ask_for_values, check_values, choose_priority, client, find_towns, mo, norfolk_explanation, norfolk_facts, numbers_not_given, read_json, text_of):
+    c_values = ask_for_values(SENTENCE)[0]
+    c_no_place = "I want a three-bedroom house for about $700,000."
+    c_no_place_values = ask_for_values(c_no_place)[0]
+    c_no_place_message = find_towns(c_no_place)
+    # Change one key for this request; the original instructions still use county.
+    _wrong_instructions = INSTRUCTIONS.replace('"county",', '"town",', 1)
+    _wrong_reply = client.messages.create(
+        model=MODEL, max_tokens=300, thinking={"type": "disabled"},
+        system=_wrong_instructions, messages=[{"role": "user", "content": SENTENCE}],
+    )
+    c_wrong_values = read_json(text_of(_wrong_reply))
+    c_wrong_problems = check_values(c_wrong_values)
+    c_own_priority = choose_priority(PRIORITY_SENTENCE)
+    c_unrelated_priority = choose_priority("The train to Boston is late again.")
+    c_extra_numbers = numbers_not_given(norfolk_explanation, norfolk_facts)
+    print("Exercise C:", {"own sentence": c_values, "no place": c_no_place_values,
+                           "changed key": c_wrong_values, "validation": c_wrong_problems,
+                           "own priority": c_own_priority, "unrelated label": c_unrelated_priority, "extra numbers": c_extra_numbers})
+    mo.md(f"""
+    **C — What happened**
+
+    My Wellesley sentence returned `{c_values}`. The intended county is Norfolk.
+    The sentence without a place returned `{c_no_place_values}`. The product's
+    response was: **{c_no_place_message}**. When the county is `None`, it should
+    ask the buyer for a location instead of guessing one.
+
+    Changing the requested key from `county` to `town` returned
+    `{c_wrong_values}`. The check found `{c_wrong_problems}`. I kept the
+    original `county` instructions for the rest of the notebook.
+
+    My own priority sentence returned `{c_own_priority}`; the predicted label
+    was `cheapest homes`. For the unrelated sentence about a train, the model returned
+    `{c_unrelated_priority}` even though none of the three priorities fits.
+    I would add a `none` label to the allowed replies and ask the buyer to
+    choose a priority when that label comes back.
+
+    After removing “and compute no new ones” from the explanation instructions,
+    the check listed `{c_extra_numbers}` as numbers outside the supplied facts.
+    The reply still needs reading: an empty list would not check numbers
+    written as words or prove the explanation is completely right.
+    """)
+    return c_extra_numbers, c_no_place_message, c_no_place_values, c_own_priority, c_unrelated_priority, c_values, c_wrong_problems, c_wrong_values
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -830,6 +876,16 @@ def _(mo):
     One sentence that works tells you little. A test set is a list of sentences with the answer written next to each one before the model sees them. Run them all, and count how many come back right. When you change the instructions or the model, run the same list again and compare the count. Testing a model this way is called an **eval**.
 
     A useful test set has one sentence for each way a buyer might write. Each sentence below is a different kind, and its answer was written down from the database before the model saw it: Amherst is in Hampshire; the town of Franklin is in Norfolk, not in Franklin County; Dorchester is part of Boston, in Suffolk. A sentence that names no place has `None` as its answer, the `null` the instructions ask for.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    **D — New test written before running:** The new kind is a misspelled town.
+    For “A house in Wellesly for $900,000,” I expect 900,000 and Norfolk County,
+    treating `Wellesly` as a misspelling of Wellesley.
     """)
     return
 
@@ -843,6 +899,7 @@ def _():
         ("a town named like another county", "Something in Franklin, around 450k.", 450_000, "Norfolk"),
         ("part of Boston", "A condo in Dorchester for $550,000.", 550_000, "Suffolk"),
         ("no place at all", "We have two kids and about $800,000 to spend.", 800_000, None),
+        ("a misspelled town", "A house in Wellesly for $900,000.", 900_000, "Norfolk"),
     ]
     len(TEST_SENTENCES)
     return (TEST_SENTENCES,)
