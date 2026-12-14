@@ -486,6 +486,22 @@ def _(mo):
     return
 
 
+@app.cell
+def _(LogisticRegression, mo, validation_accuracy):
+    recency_accuracy = validation_accuracy(LogisticRegression(), ["days_since_last"])
+    frequency_accuracy = validation_accuracy(LogisticRegression(), ["log_orders"])
+    print("Exercise A — recency:", recency_accuracy, "frequency:", frequency_accuracy)
+    mo.md(f"""
+    **A — Each feature alone**
+
+    Days since the last order gives a validation accuracy of **{recency_accuracy:.3f}**.
+    Number of orders gives **{frequency_accuracy:.3f}**. Number of orders tells the
+    model more here because its validation accuracy is higher. This compares
+    customers the model did not train on, rather than how well it remembers them.
+    """)
+    return frequency_accuracy, recency_accuracy
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
